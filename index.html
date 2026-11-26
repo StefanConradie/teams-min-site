@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teams PoC</title>
+  <script src="https://unpkg.com/@microsoft/teams-js/dist/MicrosoftTeams.min.js"></script>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; padding: 24px; color: #242424; }
+    h1 { margin-top: 0; }
+    .card { border: 1px solid #d1d1d1; border-radius: 8px; padding: 16px; max-width: 640px; }
+    code { background: #f3f3f3; padding: 2px 6px; border-radius: 4px; }
+    dt { font-weight: 600; margin-top: 8px; }
+    dd { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>Custom UI inside Teams</h1>
+  <div class="card">
+    <p id="status">Loading Teams context...</p>
+    <dl id="details" hidden>
+      <dt>User</dt><dd id="user"></dd>
+      <dt>Tenant ID</dt><dd id="tenant"></dd>
+      <dt>Host</dt><dd id="host"></dd>
+      <dt>Theme</dt><dd id="theme"></dd>
+    </dl>
+  </div>
+
+  <script>
+    const status = document.getElementById("status");
+
+    microsoftTeams.app.initialize()
+      .then(() => microsoftTeams.app.getContext())
+      .then(ctx => {
+        status.textContent = "Hello " + (ctx.user.displayName || ctx.user.userPrincipalName || "there") + " - this page is running inside Teams.";
+        document.getElementById("user").textContent = ctx.user.userPrincipalName || ctx.user.id;
+        document.getElementById("tenant").textContent = ctx.user.tenant ? ctx.user.tenant.id : "n/a";
+        document.getElementById("host").textContent = ctx.app.host.name + " (" + ctx.app.host.clientType + ")";
+        document.getElementById("theme").textContent = ctx.app.theme;
+        document.getElementById("details").hidden = false;
+        microsoftTeams.app.notifySuccess();
+      })
+      .catch(e => {
+        status.textContent = "Not running inside Teams (or the Teams library failed to load): " + e;
+      });
+  </script>
+</body>
+</html>
